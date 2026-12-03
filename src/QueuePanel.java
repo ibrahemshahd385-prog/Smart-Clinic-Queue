@@ -147,6 +147,10 @@ public class QueuePanel extends JPanel implements Refreshable {
             Theme.error(issueStatus, "Choose a clinic.");
             return;
         }
+        if (c.nowPatient == p) {                       // already called: he/she is in the doctor's room
+            Theme.error(issueStatus, Lang.f("{0} already has ticket #{1} here.", p.name, c.nowCalling));
+            return;
+        }
         QueueNode old = c.findByFile(p.fileNo);
         if (old != null) {
             Theme.error(issueStatus, Lang.f("{0} already has ticket #{1} here.", p.name, old.ticketNo));

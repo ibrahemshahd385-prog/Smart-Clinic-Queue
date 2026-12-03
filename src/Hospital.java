@@ -32,7 +32,7 @@ public class Hospital {
 
     // The clinic of a ticket: ticket 2005 belongs to clinic 2
     public Clinic clinicOfTicket(int ticketNo) {
-        return clinics.search(ticketNo / 1000);
+        return clinics.search(Clinic.clinicIdOf(ticketNo));
     }
 
     // A patient leaves the queue by himself/herself

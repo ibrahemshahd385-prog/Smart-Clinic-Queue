@@ -150,7 +150,8 @@ public class DoctorPanel extends JPanel implements Refreshable {
         historyTable.getColumnModel().getColumn(1).setMinWidth(60);
         historyTable.getColumnModel().getColumn(1).setMaxWidth(75);
         historyTable.getColumnModel().getColumn(2).setPreferredWidth(150);
-        historyTable.getColumnModel().getColumn(3).setPreferredWidth(220);
+        historyTable.getColumnModel().getColumn(3).setPreferredWidth(340);   // wide enough for a normal note
+        historyTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);   // keep the widths: the table scrolls sideways if needed
 
         JPanel center = new JPanel(new BorderLayout(20, 0));
         center.setOpaque(false);

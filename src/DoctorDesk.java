@@ -41,6 +41,7 @@ public class DoctorDesk {
                 p.name, p.fileNo);
         p.history.addVisit(visit);                  // insert at beginning of the patient's history
         clinic.visits.addVisit(visit.copy());       // insert at beginning of the clinic's visits
+        clinic.nowCalling = 0;                      // nobody is being called now
         clinic.nowPatient = null;                   // the visit is finished
         return visit;
     }

@@ -6,8 +6,7 @@
  *
  * The program starts with the login screen. After login the window shows
  * a side menu with ONLY the screens of the user's role:
- *   Reception : Reception, Take a ticket, Waiting hall
- *   Doctor    : Doctor's room (his/her clinic only)
+ *   Reception : Reception, Take a ticket, Waiting htor's room (his/her clinic only)
  *   Patient   : My turn, Waiting hall (only the clinics where he/she has a ticket)
  *
  *   Screen          Part   Class

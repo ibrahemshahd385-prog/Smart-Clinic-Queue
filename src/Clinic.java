@@ -45,7 +45,18 @@ public class Clinic {
     // The next ticket number  -  O(1)
     public int newTicketNo() {
         ticketCounter++;
-        return id * 1000 + ticketCounter;
+        if (ticketCounter < 1000) {
+            return id * 1000 + ticketCounter;       // 1001, 1002 ... 1999  (as before)
+        }
+        return ticketCounter * 1000 + id;           // after 999 tickets: 1000001, 1001001 ... never another clinic's number
+    }
+
+    // The clinic number inside a ticket number  -  O(1)
+    public static int clinicIdOf(int ticketNo) {
+        if (ticketNo >= 1000000) {
+            return ticketNo % 1000;
+        }
+        return ticketNo / 1000;
     }
 
     // Put the patient in the right queue  -  O(1)

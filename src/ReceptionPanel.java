@@ -72,8 +72,10 @@ public class ReceptionPanel extends JPanel implements Refreshable {
         listCard.add(Theme.scroll(table), BorderLayout.CENTER);
 
         table.getColumnModel().getColumn(0).setMaxWidth(80);
-        table.getColumnModel().getColumn(2).setMaxWidth(70);
-        table.getColumnModel().getColumn(3).setPreferredWidth(190);
+        table.getColumnModel().getColumn(2).setMaxWidth(55);
+        table.getColumnModel().getColumn(1).setMinWidth(200);      // room for a long name before the Age column
+        table.getColumnModel().getColumn(1).setPreferredWidth(210);
+        table.getColumnModel().getColumn(3).setPreferredWidth(170);
         Theme.pillColumn(table, 3);
 
         JPanel center = new JPanel(new BorderLayout(20, 0));
