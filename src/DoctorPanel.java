@@ -7,10 +7,11 @@
  * The "Doctor's room" screen:
  *   - call the next patient (priority queue first)
  *   - the doctor sees the patient's LAST visit (the head of the visits linked list)
- *   - "Came": write a note -> a new visit is inserted at the beginning of the history
+ *   - "Came": a new visit is inserted at the beginning of the history
+ *     (the doctor can write a note, but it is not required)
  *   - "Didn't come": second chance (back 3 places), or removed the second time
- *   - the history of the patient in the room (the list comes as an ARRAY).
- *     When the next patient is called, the table shows HIS history only.
+ *   - the visits of the clinic: ALL the patients the doctor saw, newest first
+ *     (the clinic's visits linked list comes as an ARRAY). Nothing from other clinics.
  */
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -24,9 +25,10 @@ public class DoctorPanel extends JPanel implements Refreshable {
 
     QueueNode current;        // the patient in the room now (null = nobody)
     Clinic currentClinic;
+    Clinic lockedClinic;      // the clinic of the doctor who logged in
 
     JComboBox<String> clinicBox = Theme.combo();
-    Theme.Pill waitingPill = Theme.pill("0 waiting");
+    Theme.Pill waitingPill = Theme.pill(Lang.f("{0} waiting", 0));
     JButton callButton = Theme.button("Call next patient", Theme.PRIMARY);
 
     Avatar avatar = new Avatar();
@@ -42,7 +44,7 @@ public class DoctorPanel extends JPanel implements Refreshable {
     JLabel deskStatus = Theme.status();
 
     JLabel historyName = Theme.label(" ", Font.PLAIN, 14, Theme.MUTED);
-    DefaultTableModel historyModel = Theme.model("Date", "Clinic", "Note");
+    DefaultTableModel historyModel = Theme.model("Date", "Time", "Patient", "Note");
     JTable historyTable = Theme.table(historyModel);
 
     public DoctorPanel(Hospital hospital) {
@@ -57,13 +59,13 @@ public class DoctorPanel extends JPanel implements Refreshable {
         top.setBorder(new EmptyBorder(0, 0, 14, 0));
         top.add(Theme.pageHeader("Doctor's room", "Call the next patient, see the last visit, save today's visit."),
                 BorderLayout.NORTH);
-        Theme.RoundPanel bar = new Theme.RoundPanel(new BorderLayout(12, 0), Color.WHITE, 18, true);
+        Theme.RoundPanel bar = new Theme.RoundPanel(new BorderLayout(12, 0), Theme.CARD, 18, true);
         bar.setBorder(new EmptyBorder(14, 18, 16, 18));
         clinicBox.setPreferredSize(new Dimension(230, 42));
         JPanel barLeft = Theme.row(clinicBox, waitingPill);
         ((FlowLayout) barLeft.getLayout()).setHgap(12);
-        bar.add(barLeft, BorderLayout.WEST);
-        bar.add(callButton, BorderLayout.EAST);
+        bar.add(barLeft, BorderLayout.LINE_START);
+        bar.add(callButton, BorderLayout.LINE_END);
         top.add(bar, BorderLayout.CENTER);
         add(top, BorderLayout.NORTH);
 
@@ -80,15 +82,15 @@ public class DoctorPanel extends JPanel implements Refreshable {
         who.add(pills);
         JPanel whoRow = new JPanel(new BorderLayout(14, 0));
         whoRow.setOpaque(false);
-        whoRow.add(avatar, BorderLayout.WEST);
+        whoRow.add(avatar, BorderLayout.LINE_START);
         whoRow.add(who, BorderLayout.CENTER);
 
         Theme.RoundPanel lastBox = new Theme.RoundPanel(new BorderLayout(0, 6), Theme.BLUE_SOFT, 14, false);
         lastBox.setBorder(new EmptyBorder(12, 14, 12, 14));
-        lastBox.add(Theme.label("LAST VISIT", Font.BOLD, 11, Theme.BLUE), BorderLayout.NORTH);
+        lastBox.add(Theme.label("LAST VISIT", Font.BOLD, 11, Theme.BLUE_TEXT), BorderLayout.NORTH);
         lastBox.add(lastVisit, BorderLayout.CENTER);
 
-        noteArea.setFont(Theme.font(Font.PLAIN, 14));
+        Theme.fieldColors(noteArea);
         noteArea.setLineWrap(true);
         noteArea.setWrapStyleWord(true);
         noteArea.setBorder(new EmptyBorder(4, 4, 4, 4));
@@ -96,7 +98,7 @@ public class DoctorPanel extends JPanel implements Refreshable {
         Theme.RoundBorder noteBorder = new Theme.RoundBorder(Theme.BORDER, 12, new Insets(6, 8, 6, 8));
         noteScroll.setBorder(noteBorder);
         noteScroll.setOpaque(true);
-        noteScroll.setBackground(Color.WHITE);
+        noteScroll.setBackground(Theme.CARD);
         Theme.focusColor(noteArea, noteBorder);
         noteArea.addFocusListener(new java.awt.event.FocusAdapter() {
             @Override
@@ -111,7 +113,7 @@ public class DoctorPanel extends JPanel implements Refreshable {
         });
         JPanel noteBox = new JPanel(new BorderLayout(0, 6));
         noteBox.setOpaque(false);
-        noteBox.add(Theme.label("Doctor's note", Font.BOLD, 13, Theme.MUTED), BorderLayout.NORTH);
+        noteBox.add(Theme.label("Doctor's note (optional)", Font.BOLD, 13, Theme.MUTED), BorderLayout.NORTH);
         noteBox.add(noteScroll, BorderLayout.CENTER);
 
         JPanel roomTop = new JPanel(new BorderLayout(0, 14));
@@ -145,12 +147,14 @@ public class DoctorPanel extends JPanel implements Refreshable {
         historyCard.add(Theme.scroll(historyTable), BorderLayout.CENTER);
         historyTable.getColumnModel().getColumn(0).setMinWidth(105);
         historyTable.getColumnModel().getColumn(0).setMaxWidth(115);
-        historyTable.getColumnModel().getColumn(1).setPreferredWidth(140);
-        historyTable.getColumnModel().getColumn(2).setPreferredWidth(260);
+        historyTable.getColumnModel().getColumn(1).setMinWidth(60);
+        historyTable.getColumnModel().getColumn(1).setMaxWidth(75);
+        historyTable.getColumnModel().getColumn(2).setPreferredWidth(150);
+        historyTable.getColumnModel().getColumn(3).setPreferredWidth(220);
 
         JPanel center = new JPanel(new BorderLayout(20, 0));
         center.setOpaque(false);
-        center.add(roomCard, BorderLayout.WEST);
+        center.add(roomCard, BorderLayout.LINE_START);
         center.add(historyCard, BorderLayout.CENTER);
         add(center, BorderLayout.CENTER);
 
@@ -159,7 +163,10 @@ public class DoctorPanel extends JPanel implements Refreshable {
         callButton.addActionListener(e -> callNext());
         cameButton.addActionListener(e -> patientCame());
         noShowButton.addActionListener(e -> didNotCome());
-        clinicBox.addActionListener(e -> updateWaiting());
+        clinicBox.addActionListener(e -> {
+            updateWaiting();
+            showHistory();
+        });
     }
 
     Clinic selectedClinic() {
@@ -172,12 +179,18 @@ public class DoctorPanel extends JPanel implements Refreshable {
         noShowButton.setEnabled(patientInRoom);
         noteArea.setEnabled(patientInRoom);
         callButton.setEnabled(!patientInRoom);
-        clinicBox.setEnabled(!patientInRoom);
+        clinicBox.setEnabled(!patientInRoom && lockedClinic == null);
+    }
+
+    // After a doctor logs in, the screen works only for his/her clinic
+    void setDoctorClinic(Clinic c) {
+        lockedClinic = c;
+        refresh();
     }
 
     void updateWaiting() {
         Clinic c = selectedClinic();
-        waitingPill.setText((c == null ? 0 : c.waitingCount()) + " waiting");
+        waitingPill.setText(Lang.f("{0} waiting", c == null ? 0 : c.waitingCount()));
     }
 
     void callNext() {
@@ -192,37 +205,47 @@ public class DoctorPanel extends JPanel implements Refreshable {
         }
         current = node;
         currentClinic = c;
+        showPatient(node);
+        noteArea.setText("");
+        deskStatus.setText(" ");
+        noteArea.requestFocusInWindow();
+    }
 
+    // Show the patient who is in the room
+    void showPatient(QueueNode node) {
         Patient p = node.patient;
         avatar.setName(p.name);
         roomName.setText(p.name);
         ticketPill.setText("#" + node.ticketNo);
-        agePill.setText("Age " + p.age);
+        agePill.setText(Lang.f("Age {0}", p.age));
         categoryPill.setText(p.category());
-        filePill.setText("File " + p.fileNo);
+        filePill.show("File", Lang.f("File {0}", p.fileNo));
         setPillsVisible(true);
 
         Visit last = p.history.last();               // the head of the visits list
-        lastVisit.setText(last == null ? "First visit - no history yet."
-                : "<html><b>" + last.date + "</b>  -  " + last.clinic + "<br>" + last.note + "</html>");
+        lastVisit.setText(last == null ? Lang.tr("First visit - no history yet.")
+                : Lang.html("<b>" + last.date + "</b>  -  " + Lang.tr(last.clinic) + "<br>" + Lang.note(last.note)));
 
-        noteArea.setText("");
-        deskStatus.setText(" ");
         setRoomButtons(true);
-        showHistory(p);
         updateWaiting();
-        noteArea.requestFocusInWindow();
+    }
+
+    // After the language or the look changes: the same patient stays in the room
+    void takeRoomFrom(DoctorPanel old) {
+        if (old == null || old.current == null) {
+            return;
+        }
+        current = old.current;
+        currentClinic = old.currentClinic;
+        showPatient(current);
+        noteArea.setText(old.noteArea.getText());
     }
 
     void patientCame() {
-        String note = noteArea.getText().trim();
-        if (note.isEmpty()) {
-            Theme.error(deskStatus, "Write the note first.");
-            return;
-        }
+        String note = noteArea.getText().trim();            // the note is optional (it can be empty)
         DoctorDesk.attend(currentClinic, current, note);   // insert at beginning of the history
-        showHistory(current.patient);
         clearRoom();
+        showHistory();                                      // the new visit appears at the top
         Theme.ok(deskStatus, "Visit saved.");
     }
 
@@ -231,9 +254,9 @@ public class DoctorPanel extends JPanel implements Refreshable {
         boolean secondChance = DoctorDesk.noShow(currentClinic, current);
         clearRoom();
         if (secondChance) {
-            Theme.ok(deskStatus, name + " goes back 3 places (2nd chance).");
+            Theme.ok(deskStatus, Lang.f("{0} goes back 3 places (2nd chance).", name));
         } else {
-            Theme.error(deskStatus, name + " missed twice: removed.");
+            Theme.error(deskStatus, Lang.f("{0} missed twice: removed.", name));
         }
     }
 
@@ -248,23 +271,31 @@ public class DoctorPanel extends JPanel implements Refreshable {
         current = null;
         currentClinic = null;
         avatar.setName(null);
-        roomName.setText("Nobody in the room");
+        roomName.setText(Lang.tr("Nobody in the room"));
         setPillsVisible(false);
-        lastVisit.setText("Press \"Call next patient\" to start.");
+        lastVisit.setText(Lang.tr("Press \"Call next patient\" to start."));
         noteArea.setText("");
         deskStatus.setText(" ");
         setRoomButtons(false);
         updateWaiting();
     }
 
-    // Fill the history table from the visits ARRAY (newest first)
-    void showHistory(Patient p) {
+    // Fill the table with ALL the visits of this clinic, newest first
+    // (the clinic's visits linked list comes as an ARRAY)
+    void showHistory() {
+        Clinic c = (lockedClinic != null) ? lockedClinic : selectedClinic();
         historyModel.setRowCount(0);
-        Visit[] visits = p.history.toArray();
-        for (int i = 0; i < visits.length; i++) {
-            historyModel.addRow(new Object[] {visits[i].date, visits[i].clinic, visits[i].note});
+        if (c == null) {
+            historyName.setText(" ");
+            return;
         }
-        historyName.setText(p.name + "  -  File " + p.fileNo + "  -  " + visits.length + " visit(s)");
+        Visit[] visits = c.visits.toArray();
+        for (int i = 0; i < visits.length; i++) {
+            Visit v = visits[i];
+            String note = v.note.isEmpty() ? "No notes" : v.note;
+            historyModel.addRow(new Object[] {v.date, v.time, v.patientName, note});
+        }
+        historyName.setText(Lang.f("{0}  -  {1} visit(s)", Lang.tr(c.name), visits.length));
     }
 
     @Override
@@ -273,7 +304,7 @@ public class DoctorPanel extends JPanel implements Refreshable {
             updateWaiting();
             return;
         }
-        Clinic sel = selectedClinic();
+        Clinic sel = (lockedClinic != null) ? lockedClinic : selectedClinic();
         clinicArray = hospital.clinics.toArray();
         clinicBox.removeAllItems();
         for (int i = 0; i < clinicArray.length; i++) {
@@ -282,7 +313,9 @@ public class DoctorPanel extends JPanel implements Refreshable {
                 clinicBox.setSelectedIndex(i);
             }
         }
+        clinicBox.setEnabled(lockedClinic == null);
         updateWaiting();
+        showHistory();
     }
 
     // A circle with the patient's initials
@@ -314,7 +347,7 @@ public class DoctorPanel extends JPanel implements Refreshable {
             int d = Math.min(getWidth(), getHeight()) - 2;
             g2.setColor(initials == null ? Theme.GRAY_SOFT : Theme.PRIMARY_SOFT);
             g2.fillOval(1, 1, d, d);
-            g2.setColor(initials == null ? new Color(0xCBD5E1) : Theme.PRIMARY);
+            g2.setColor(initials == null ? Theme.CONTROL_LINE : Theme.PRIMARY_TEXT);
             g2.setFont(Theme.font(Font.BOLD, 20));
             String s = initials == null ? "-" : initials;
             FontMetrics fm = g2.getFontMetrics();

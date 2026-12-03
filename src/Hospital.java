@@ -10,6 +10,7 @@
  *   patients     PatientList       (Part 1)  Linked List
  *   clinics      ClinicList        (Part 2)  Linked List, every clinic has 2 Queues (Part 3)
  *   recentCalls  RecentCallsStack  (Part 5)  Stack
+ *   accounts     AccountList       (Part 1)  Linked List of the staff accounts
  */
 import java.time.LocalDate;
 
@@ -18,6 +19,16 @@ public class Hospital {
     PatientList patients = new PatientList();
     ClinicList clinics = new ClinicList();
     RecentCallsStack recentCalls = new RecentCallsStack();
+    AccountList accounts = new AccountList();
+
+    // Patient login: file number + last 4 digits of the phone
+    public Patient patientLogin(int fileNo, String password) {
+        Patient p = patients.search(fileNo);
+        if (p != null && p.checkPassword(password)) {
+            return p;
+        }
+        return null;
+    }
 
     // The clinic of a ticket: ticket 2005 belongs to clinic 2
     public Clinic clinicOfTicket(int ticketNo) {
@@ -42,11 +53,25 @@ public class Hospital {
         return node;
     }
 
-    // The clinics of the hospital + sample patients, so the program is ready to try
+    // A visit from before: saved in the patient's history AND in the clinic's visits
+    void oldVisit(Patient p, Clinic c, int daysAgo, String time, String note) {
+        Visit v = new Visit(LocalDate.now().minusDays(daysAgo).toString(), time, c.name, c.doctor, note,
+                p.name, p.fileNo);
+        p.history.addVisit(v);
+        c.visits.addVisit(v.copy());
+    }
+
+    // The clinics, the staff accounts and sample patients, so the program is ready to try
     public void loadSampleData() {
         Clinic internal = clinics.addClinic("Internal Medicine", "Dr. Ahmed Samir", 12);
         Clinic pediatrics = clinics.addClinic("Pediatrics", "Dr. Mona Adel", 8);
         Clinic ortho = clinics.addClinic("Orthopedics", "Dr. Karim Fathy", 10);
+
+        // staff accounts:  reception 100,  doctors 201 / 202 / 203  (password 1234)
+        accounts.add(100, "1234", "Reception desk", "Reception", 0);
+        accounts.add(201, "1234", internal.doctor, "Doctor", internal.id);
+        accounts.add(202, "1234", pediatrics.doctor, "Doctor", pediatrics.id);
+        accounts.add(203, "1234", ortho.doctor, "Doctor", ortho.id);
 
         Patient mahmoud  = patients.register("Mahmoud Ali", 35, "01000000001", false);
         Patient hoda     = patients.register("Hoda Hassan", 42, "01000000002", false);
@@ -58,10 +83,8 @@ public class Hospital {
         Patient nagwa    = patients.register("Nagwa Ramadan", 67, "01000000008", false);
 
         // old visits, so the doctor can see a history
-        mahmoud.history.addVisit(new Visit(LocalDate.now().minusDays(30).toString(), "09:30",
-                "Internal Medicine", "Dr. Ahmed Samir", "High blood pressure - follow up after 1 month"));
-        abdallah.history.addVisit(new Visit(LocalDate.now().minusDays(60).toString(), "11:10",
-                "Orthopedics", "Dr. Karim Fathy", "Knee pain - physiotherapy for 2 weeks"));
+        oldVisit(mahmoud, internal, 30, "09:30", "High blood pressure - follow up after 1 month");
+        oldVisit(abdallah, ortho, 60, "11:10", "Knee pain - physiotherapy for 2 weeks");
 
         // Internal Medicine: 3 normal patients came first, then 2 priority patients
         internal.join(mahmoud);

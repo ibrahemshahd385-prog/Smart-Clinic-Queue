@@ -16,7 +16,8 @@ import javax.swing.Icon;
 
 public class Icons implements Icon {
 
-    static final int PERSON = 0, TICKET = 1, DOCTOR = 2, SCREEN = 3, LOGO = 4;
+    static final int PERSON = 0, TICKET = 1, DOCTOR = 2, SCREEN = 3, LOGO = 4, LOCK = 5, CLOCK = 6,
+                     MOON = 7, SUN = 8, GLOBE = 9;
 
     int type;
     Color color;
@@ -77,9 +78,36 @@ public class Icons implements Icon {
             g2.draw(new RoundRectangle2D.Double(2, 3, 16, 10.5, 3, 3));
             g2.draw(new java.awt.geom.Line2D.Double(10, 13.5, 10, 16.5));
             g2.draw(new java.awt.geom.Line2D.Double(6.5, 17, 13.5, 17));
+        } else if (type == LOCK) {                       // padlock
+            g2.draw(new RoundRectangle2D.Double(4, 9, 12, 9, 3, 3));
+            Path2D arc = new Path2D.Double();
+            arc.moveTo(6.5, 9);
+            arc.lineTo(6.5, 6.5);
+            arc.curveTo(6.5, 2, 13.5, 2, 13.5, 6.5);
+            arc.lineTo(13.5, 9);
+            g2.draw(arc);
+        } else if (type == CLOCK) {                      // clock = "my turn"
+            g2.draw(new Ellipse2D.Double(2.5, 2.5, 15, 15));
+            g2.draw(new java.awt.geom.Line2D.Double(10, 6, 10, 10));
+            g2.draw(new java.awt.geom.Line2D.Double(10, 10, 13, 12));
         } else if (type == LOGO) {                       // filled cross for the logo
             g2.fillRoundRect(8, 3, 4, 14, 2, 2);
             g2.fillRoundRect(3, 8, 14, 4, 2, 2);
+        } else if (type == MOON) {                       // moon = dark look
+            Area moon = new Area(new Ellipse2D.Double(3, 3, 14, 14));
+            moon.subtract(new Area(new Ellipse2D.Double(7.5, 0.5, 12, 12)));
+            g2.draw(moon);
+        } else if (type == SUN) {                        // sun = light look
+            g2.draw(new Ellipse2D.Double(6.5, 6.5, 7, 7));
+            for (int i = 0; i < 8; i++) {
+                double a = i * Math.PI / 4;
+                g2.draw(new java.awt.geom.Line2D.Double(10 + 5.8 * Math.cos(a), 10 + 5.8 * Math.sin(a),
+                        10 + 8 * Math.cos(a), 10 + 8 * Math.sin(a)));
+            }
+        } else if (type == GLOBE) {                      // globe = language
+            g2.draw(new Ellipse2D.Double(2.5, 2.5, 15, 15));
+            g2.draw(new Ellipse2D.Double(6.5, 2.5, 7, 15));
+            g2.draw(new java.awt.geom.Line2D.Double(2.5, 10, 17.5, 10));
         }
         g2.dispose();
     }

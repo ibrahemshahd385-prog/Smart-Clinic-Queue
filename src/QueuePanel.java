@@ -48,7 +48,7 @@ public class QueuePanel extends JPanel implements Refreshable {
         fields.setOpaque(false);
         GridBagConstraints c = new GridBagConstraints();
         c.fill = GridBagConstraints.HORIZONTAL;
-        c.anchor = GridBagConstraints.WEST;
+        c.anchor = GridBagConstraints.LINE_START;
         c.gridy = 0;
         c.gridx = 0;
         c.weightx = 0.35;
@@ -93,9 +93,9 @@ public class QueuePanel extends JPanel implements Refreshable {
         Theme.RoundPanel queueCard = Theme.card(null);
         JPanel queueTop = new JPanel(new BorderLayout());
         queueTop.setOpaque(false);
-        queueTop.add(Theme.label("Queue", Font.BOLD, 16, Theme.TEXT), BorderLayout.WEST);
+        queueTop.add(Theme.label("Queue", Font.BOLD, 16, Theme.TEXT), BorderLayout.LINE_START);
         viewBox.setPreferredSize(new Dimension(220, 40));
-        queueTop.add(viewBox, BorderLayout.EAST);
+        queueTop.add(viewBox, BorderLayout.LINE_END);
         queueCard.add(queueTop, BorderLayout.NORTH);
         queueCard.add(Theme.scroll(table), BorderLayout.CENTER);
         table.getColumnModel().getColumn(0).setMaxWidth(50);
@@ -119,7 +119,7 @@ public class QueuePanel extends JPanel implements Refreshable {
 
         JPanel center = new JPanel(new BorderLayout(20, 0));
         center.setOpaque(false);
-        center.add(leftHolder, BorderLayout.WEST);
+        center.add(leftHolder, BorderLayout.LINE_START);
         center.add(right, BorderLayout.CENTER);
         add(center, BorderLayout.CENTER);
 
@@ -149,7 +149,7 @@ public class QueuePanel extends JPanel implements Refreshable {
         }
         QueueNode old = c.findByFile(p.fileNo);
         if (old != null) {
-            Theme.error(issueStatus, p.name + " already has ticket #" + old.ticketNo + " here.");
+            Theme.error(issueStatus, Lang.f("{0} already has ticket #{1} here.", p.name, old.ticketNo));
             return;
         }
 
@@ -158,8 +158,8 @@ public class QueuePanel extends JPanel implements Refreshable {
         ticket.show(node.ticketNo, p.name, c.name,
                 node.priority ? "Priority" : "Normal",
                 String.valueOf(position),
-                position == 1 ? "You are next" : "~" + c.expectedWaitOf(node.ticketNo) + " min");
-        Theme.ok(issueStatus, "Ticket #" + node.ticketNo + " is ready.");
+                position == 1 ? Lang.tr("You are next") : Lang.f("~{0} min", c.expectedWaitOf(node.ticketNo)));
+        Theme.ok(issueStatus, Lang.f("Ticket #{0} is ready.", node.ticketNo));
         fileField.setText("");
 
         viewBox.setSelectedIndex(clinicBox.getSelectedIndex());
@@ -176,9 +176,9 @@ public class QueuePanel extends JPanel implements Refreshable {
         } else if (position == -1) {
             Theme.error(turnStatus, "This ticket is not waiting.");
         } else if (position == 1) {
-            Theme.ok(turnStatus, "You are next in " + c.name + ".");
+            Theme.ok(turnStatus, Lang.f("You are next in {0}.", Lang.tr(c.name)));
         } else {
-            Theme.ok(turnStatus, (position - 1) + " before you - about " + c.expectedWaitOf(t) + " min.");
+            Theme.ok(turnStatus, Lang.f("{0} before you - about {1} min.", position - 1, c.expectedWaitOf(t)));
         }
     }
 
@@ -189,7 +189,7 @@ public class QueuePanel extends JPanel implements Refreshable {
             Theme.error(turnStatus, "This ticket is not waiting.");
             return;
         }
-        Theme.ok(turnStatus, removed.patient.name + " left the queue.");
+        Theme.ok(turnStatus, Lang.f("{0} left the queue.", removed.patient.name));
         fillTable();
     }
 
@@ -249,11 +249,16 @@ public class QueuePanel extends JPanel implements Refreshable {
             this.empty = false;
             this.number = "#" + ticketNo;
             this.name = name;
-            this.clinic = clinic;
+            this.clinic = Lang.tr(clinic);
             this.type = type;
             this.position = position;
             this.wait = wait;
             repaint();
+        }
+
+        // write 's' starting 'x' pixels from the start (from the right side in Arabic)
+        void text(Graphics2D g2, String s, int x, int y) {
+            g2.drawString(s, Theme.startX(x, g2.getFontMetrics().stringWidth(s), getWidth()), y);
         }
 
         @Override
@@ -265,10 +270,10 @@ public class QueuePanel extends JPanel implements Refreshable {
             int h = getHeight() - 2 * m - 2;
 
             for (int i = 0; i < 4; i++) {                       // soft shadow
-                g2.setColor(new Color(15, 23, 42, 9 - i * 2));
+                g2.setColor(Theme.dark ? new Color(0, 0, 0, 34 - i * 8) : new Color(15, 23, 42, 9 - i * 2));
                 g2.fillRoundRect(m - i, m - i + 3, w + 2 * i, h + 2 * i, 18 + 2 * i, 18 + 2 * i);
             }
-            g2.setColor(Color.WHITE);
+            g2.setColor(Theme.CARD);
             g2.fillRoundRect(m, m, w, h, 18, 18);
 
             // teal band on top
@@ -280,17 +285,17 @@ public class QueuePanel extends JPanel implements Refreshable {
 
             g2.setColor(Color.WHITE);
             g2.setFont(Theme.font(Font.BOLD, 12));
-            g2.drawString("YOUR TICKET", m + 22, m + 30);
+            text(g2, Lang.tr("YOUR TICKET"), m + 22, m + 30);
             if (!empty) {
                 g2.setFont(Theme.font(Font.BOLD, 13));
                 int cw = g2.getFontMetrics().stringWidth(clinic);
-                g2.drawString(clinic, m + w - 22 - cw, m + 30);
+                text(g2, clinic, m + w - 22 - cw, m + 30);
             }
 
             if (empty) {
                 g2.setColor(Theme.MUTED);
                 g2.setFont(Theme.font(Font.PLAIN, 14));
-                String s = "No ticket yet";
+                String s = Lang.tr("No ticket yet");
                 int sw = g2.getFontMetrics().stringWidth(s);
                 g2.drawString(s, m + (w - sw) / 2, m + 48 + (h - 48) / 2 + 5);
                 g2.dispose();
@@ -300,17 +305,18 @@ public class QueuePanel extends JPanel implements Refreshable {
             // number + name + type pill
             g2.setColor(Theme.TEXT);
             g2.setFont(Theme.font(Font.BOLD, 40));
-            g2.drawString(number, m + 22, m + 104);
+            text(g2, number, m + 22, m + 104);
             g2.setFont(Theme.font(Font.BOLD, 15));
-            g2.drawString(name, m + 24, m + 130);
+            text(g2, name, m + 24, m + 130);
 
-            Color[] pc = Theme.pillColors(type);
+            Color[] pc = Theme.pillColors(type);                // color from the English word
+            String typeText = Lang.tr(type);
             g2.setFont(Theme.font(Font.BOLD, 12));
-            int pw = g2.getFontMetrics().stringWidth(type) + 24;
+            int pw = g2.getFontMetrics().stringWidth(typeText) + 24;
             g2.setColor(pc[0]);
-            g2.fillRoundRect(m + w - 22 - pw, m + 74, pw, 26, 26, 26);
+            g2.fillRoundRect(Theme.startX(m + w - 22 - pw, pw, getWidth()), m + 74, pw, 26, 26, 26);
             g2.setColor(pc[1]);
-            g2.drawString(type, m + w - 22 - pw + 12, m + 91);
+            text(g2, typeText, m + w - 22 - pw + 12, m + 91);
 
             // perforation: dashed line + two half circles cut out
             int y = m + 150;
@@ -324,12 +330,12 @@ public class QueuePanel extends JPanel implements Refreshable {
             // position + wait
             g2.setColor(Theme.MUTED);
             g2.setFont(Theme.font(Font.BOLD, 11));
-            g2.drawString("POSITION", m + 24, y + 26);
-            g2.drawString("EXPECTED WAIT", m + w / 2, y + 26);
+            text(g2, Lang.tr("POSITION"), m + 24, y + 26);
+            text(g2, Lang.tr("EXPECTED WAIT"), m + w / 2, y + 26);
             g2.setColor(Theme.TEXT);
             g2.setFont(Theme.font(Font.BOLD, 20));
-            g2.drawString(position, m + 24, y + 54);
-            g2.drawString(wait, m + w / 2, y + 54);
+            text(g2, position, m + 24, y + 54);
+            text(g2, wait, m + w / 2, y + 54);
             g2.dispose();
         }
     }

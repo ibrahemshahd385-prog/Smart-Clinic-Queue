@@ -1,11 +1,12 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 1 : Reception - Patients (Linked List + Array)     Owner: Person 1
+ * PART 1 : Reception + Login (Linked List + Array)        Owner: Person 1
  * File   : ReceptionPanel.java
  *
  * The "Reception" screen:
  *   - register a new patient (insert at end of the PatientList)
+ *     and show the file number + the login password (last 4 digits of the phone)
  *   - the patients table; typing in the search box filters by name
  *     (the list comes as an ARRAY)
  */
@@ -27,7 +28,7 @@ public class ReceptionPanel extends JPanel implements Refreshable {
     JLabel status = Theme.status();
 
     JTextField searchField = Theme.field(18, "Search by name...");
-    JLabel countPill = Theme.pill("0 patients");
+    JLabel countPill = Theme.pill(Lang.f("{0} patients", 0));
     DefaultTableModel model = Theme.model("File #", "Name", "Age", "Category");
     JTable table = Theme.table(model);
 
@@ -46,11 +47,11 @@ public class ReceptionPanel extends JPanel implements Refreshable {
                 new JComponent[] {nameField, ageField, phoneField}), BorderLayout.CENTER);
 
         JButton registerButton = Theme.button("Register patient", Theme.PRIMARY);
-        JPanel formBottom = new JPanel(new GridLayout(3, 1, 0, 10));
+        JPanel formBottom = new JPanel(new BorderLayout(0, 10));
         formBottom.setOpaque(false);
-        formBottom.add(specialBox);
-        formBottom.add(registerButton);
-        formBottom.add(status);
+        formBottom.add(specialBox, BorderLayout.NORTH);
+        formBottom.add(registerButton, BorderLayout.CENTER);
+        formBottom.add(status, BorderLayout.SOUTH);
         formCard.add(formBottom, BorderLayout.SOUTH);
 
         JPanel left = new JPanel(new BorderLayout());
@@ -64,9 +65,9 @@ public class ReceptionPanel extends JPanel implements Refreshable {
         listTop.setOpaque(false);
         JPanel titleRow = Theme.row(Theme.label("Patients", Font.BOLD, 16, Theme.TEXT), countPill);
         ((FlowLayout) titleRow.getLayout()).setHgap(10);
-        listTop.add(titleRow, BorderLayout.WEST);
+        listTop.add(titleRow, BorderLayout.LINE_START);
         searchField.setPreferredSize(new Dimension(240, 40));
-        listTop.add(searchField, BorderLayout.EAST);
+        listTop.add(searchField, BorderLayout.LINE_END);
         listCard.add(listTop, BorderLayout.NORTH);
         listCard.add(Theme.scroll(table), BorderLayout.CENTER);
 
@@ -77,7 +78,7 @@ public class ReceptionPanel extends JPanel implements Refreshable {
 
         JPanel center = new JPanel(new BorderLayout(20, 0));
         center.setOpaque(false);
-        center.add(left, BorderLayout.WEST);
+        center.add(left, BorderLayout.LINE_START);
         center.add(listCard, BorderLayout.CENTER);
         add(center, BorderLayout.CENTER);
 
@@ -117,7 +118,9 @@ public class ReceptionPanel extends JPanel implements Refreshable {
         }
 
         Patient p = hospital.patients.register(name, age, phone, specialBox.isSelected());
-        Theme.ok(status, "Registered - file number " + p.fileNo);
+        String password = phone.substring(phone.length() - 4);       // last 4 digits of the phone
+        Theme.ok(status, Lang.html(Lang.f("Registered - file number <b>{0}</b><br>Login password: <b>{1}</b> "
+                + "(last 4 digits of the phone)", p.fileNo, password)));
         nameField.setText("");
         ageField.setText("");
         phoneField.setText("");
@@ -136,7 +139,7 @@ public class ReceptionPanel extends JPanel implements Refreshable {
             Patient p = list[i];
             model.addRow(new Object[] {p.fileNo, p.name, p.age, p.category()});
         }
-        countPill.setText(hospital.patients.count() + " patients");
+        countPill.setText(Lang.f("{0} patients", hospital.patients.count()));
     }
 
     @Override

@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 1 : Reception - Patients (Linked List + Array)     Owner: Person 1
+ * PART 1 : Reception + Login (Linked List + Array)        Owner: Person 1
  * File   : PatientList.java
  *
  * All the patients of the hospital in one singly linked list.

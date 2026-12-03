@@ -20,8 +20,10 @@ In the outpatient clinics of public hospitals:
 | Nobody knows their turn | A ticket with the position and the expected wait, "Where is my turn?", and a waiting hall screen | Queue + Array |
 | No fair priority | Every clinic has two queues: a priority queue (65+, pregnant, disabled) and a normal queue. The doctor takes from the priority queue first | Queue |
 | A missed turn is lost | First no-show: back 3 places (second chance). Second no-show: removed | Linked List (insert after) |
-| The doctor has no history | Every patient has a list of visits; the last visit is shown when he is called | Linked List (insert at beginning) |
+| The doctor has no history | Every patient has a list of visits; the last visit is shown when he is called. Every clinic also keeps its own list of visits, so the doctor sees all the patients he saw, newest first | Linked List (insert at beginning) |
 | A patient missed the call | "Recently called" on the hall screen, newest first | Stack |
+| Everyone sees only what is theirs | A login screen: patient, reception or doctor, each with their own screens | Linked List (search) |
+| Arabic and English users | Every screen in Arabic (right to left) or English, light or dark | 2D Array (search) |
 
 Only the structures of the course are used: **Array, Linked List, Stack, Queue**.
 All of them are written by hand (our own node classes); we do not use `java.util.LinkedList`, `java.util.Stack` or `java.util.Queue`.
@@ -30,11 +32,11 @@ All of them are written by hand (our own node classes); we do not use `java.util
 
 | Part | Owner | Files | Structures | Screen |
 |---|---|---|---|---|
-| 1. Reception | Person 1: ________ | `Patient`, `PatientList`, `ReceptionPanel` | Linked List + Array | Reception |
+| 1. Login + Reception | Person 1: ________ | `Patient`, `PatientList`, `Account`, `AccountList`, `LoginPanel`, `ReceptionPanel` | Linked List + Array | Login, Reception |
 | 2. Clinics | Person 2: ________ | `Clinic`, `ClinicList`, `HallScreenPanel` | Linked List + Array | Waiting hall |
-| 3. Clinic queue | Person 3: ________ | `QueueNode`, `PatientQueue`, `QueuePanel` | Queue | Take a ticket |
+| 3. Clinic queue | Person 3: ________ | `QueueNode`, `PatientQueue`, `QueuePanel`, `PatientPanel` | Queue | Take a ticket, My turn |
 | 4. Doctor's room | Person 4: ________ | `Visit`, `VisitHistory`, `DoctorDesk`, `DoctorPanel` | Linked List | Doctor's room |
-| 5. Recent calls + main window | Person 5: ________ | `CallRecord`, `RecentCallsStack`, `Hospital`, `Theme`, `Icons`, `Refreshable`, `MainWindow` | Stack | Main window |
+| 5. Recent calls + main window | Person 5: ________ | `CallRecord`, `RecentCallsStack`, `Hospital`, `Theme`, `Lang`, `Icons`, `Refreshable`, `MainWindow` | Stack + Array | Main window |
 
 ## How to run
 
@@ -50,11 +52,32 @@ javac *.java
 java MainWindow
 ```
 
-The program starts with 3 fixed clinics, 8 sample patients and people already waiting.
+The program starts with the login screen, 3 fixed clinics, 8 sample patients and people already waiting.
+
+- **Dark / Light** and **العربية / English**: the two buttons at the top of the login screen, or at the bottom of the side menu after login. Switching keeps the data and the logged-in user (and the patient in the doctor's room).
+- The doctor's note is **optional**: "Came - save visit" works with an empty note (the history shows "No notes").
+- After registering a patient, the reception sees the file number **and** the login password (last 4 digits of the phone).
+
+## Demo accounts
+
+| Role | ID | Password | Screens |
+|---|---|---|---|
+| Patient | file number `1` to `8` | last 4 digits of the phone: `0001` to `0008` (file 1 = `0001`, file 2 = `0002` ...) | My turn, Waiting hall (only the clinics of his/her tickets) |
+| Reception | `100` | `1234` | Reception, Take a ticket, Waiting hall |
+| Doctor | `201` Internal Medicine / `202` Pediatrics / `203` Orthopedics | `1234` | Doctor's room (own clinic only) |
+
 In Internal Medicine, 3 normal patients came first and then 2 priority patients, so you can see the priority order right away.
 
 ## Screens
 
-| Reception | Doctor's room | Waiting hall |
-|---|---|---|
-| ![](screenshots/1_reception.png) | ![](screenshots/3_doctor.png) | ![](screenshots/4_hall.png) |
+| Login | Doctor's room |
+|---|---|
+| ![](screenshots/0_login.png) | ![](screenshots/3_doctor.png) |
+
+| My turn (patient) | Waiting hall |
+|---|---|
+| ![](screenshots/5_my_turn.png) | ![](screenshots/4_hall.png) |
+
+| Arabic + dark | Arabic |
+|---|---|
+| ![](screenshots/6_login_arabic_dark.png) | ![](screenshots/7_reception_arabic.png) |

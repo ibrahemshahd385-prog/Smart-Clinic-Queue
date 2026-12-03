@@ -27,6 +27,9 @@ public class Clinic {
 
     int ticketCounter;    // clinic 1 tickets: 1001, 1002 ...  clinic 2: 2001, 2002 ...
     int nowCalling;       // the ticket called last (shown on the hall screen), 0 = nobody
+    Patient nowPatient;   // the patient of that ticket (so the patient sees "called now")
+
+    VisitHistory visits = new VisitHistory();   // PART 4: all the visits done in this clinic (newest first)
 
     // ----- pointer -----
     Clinic next;
