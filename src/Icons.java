@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 5 : Recent Calls (Stack) + Main Window      Owner: Person 5
+ * EXTRA  : Design + Arabic / English (not one of the 5 data-structure parts)
  * File   : Icons.java
  *
  * Small icons for the side menu, drawn with lines and shapes

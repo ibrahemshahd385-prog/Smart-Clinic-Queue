@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 3 : The Clinic Queue (Queue)                Owner: Person 3
+ * PART 3 : The Clinic Queue (Queue)                                     Owner: Person 3
  * File   : PatientQueue.java
  *
  * A Queue built with linked nodes.  FIFO = First In, First Out.

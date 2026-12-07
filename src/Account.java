@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 1 : Reception + Login (Linked List + Array)        Owner: Person 1
+ * PART 5 : Login + Accounts + Main Window (Linked List + Array)         Owner: Person 5
  * File   : Account.java
  *
  * One staff account (reception or doctor) = one NODE in the accounts linked list.

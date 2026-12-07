@@ -1,12 +1,12 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 2 : Clinics (Linked List + Array)           Owner: Person 2
+ * PART 2 : Clinics + Hall Screen (Linked List + Queue + Array)          Owner: Person 2
  * File   : HallScreenPanel.java
  *
  * The big screen in the waiting hall (it updates itself every second):
  *   - for every clinic: the ticket called NOW and the NEXT 3 tickets (an int[] ARRAY)
- *   - "Recently called": the top of the recent-calls STACK (Part 5), newest first
+ *   - "Recently called": the top of the recent-calls STACK (Part 4), newest first
  * Only ticket numbers are shown, never patient names (privacy).
  *
  * When a PATIENT is logged in, the screen shows only the clinics where he/she

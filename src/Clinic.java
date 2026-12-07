@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 2 : Clinics (Linked List + Array)           Owner: Person 2
+ * PART 2 : Clinics + Hall Screen (Linked List + Queue + Array)          Owner: Person 2
  * File   : Clinic.java
  *
  * Clinic is one NODE in the clinics linked list.

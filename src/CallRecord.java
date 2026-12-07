@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 5 : Recent Calls (Stack) + Main Window      Owner: Person 5
+ * PART 4 : Doctor's Room + Recent Calls (Linked List + Stack)           Owner: Person 4
  * File   : CallRecord.java
  *
  * One call ("ticket #1004, please enter Internal Medicine")

@@ -1,12 +1,13 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 5 : Recent Calls (Stack) + Main Window      Owner: Person 5
+ * PART 5 : Login + Accounts + Main Window (Linked List + Array)         Owner: Person 5
  * File   : MainWindow.java
  *
  * The program starts with the login screen. After login the window shows
  * a side menu with ONLY the screens of the user's role:
- *   Reception : Reception, Take a ticket, Waiting htor's room (his/her clinic only)
+ *   Reception : Reception, Take a ticket, Waiting hall
+ *   Doctor    : Doctor's room (his/her clinic only)
  *   Patient   : My turn, Waiting hall (only the clinics where he/she has a ticket)
  *
  *   Screen          Part   Class
@@ -15,7 +16,7 @@
  *   Doctor's room   4      DoctorPanel
  *   My turn         3      PatientPanel
  *   Waiting hall    2      HallScreenPanel
- *   (login)         1      LoginPanel
+ *   (login)         5      LoginPanel
  *
  * Dark / light and Arabic / English: the switches change Theme / Lang,
  * then buildScreens() makes all the screens again. The data (Hospital)

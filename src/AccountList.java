@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 1 : Reception + Login (Linked List + Array)        Owner: Person 1
+ * PART 5 : Login + Accounts + Main Window (Linked List + Array)         Owner: Person 5
  * File   : AccountList.java
  *
  * All the staff accounts in one singly linked list.

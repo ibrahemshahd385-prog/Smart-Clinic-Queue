@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 5 : Recent Calls (Stack) + Main Window      Owner: Person 5
+ * PART 5 : Login + Accounts + Main Window (Linked List + Array)         Owner: Person 5
  * File   : Hospital.java
  *
  * The one object that holds ALL the data of the program.
@@ -9,8 +9,8 @@
  *
  *   patients     PatientList       (Part 1)  Linked List
  *   clinics      ClinicList        (Part 2)  Linked List, every clinic has 2 Queues (Part 3)
- *   recentCalls  RecentCallsStack  (Part 5)  Stack
- *   accounts     AccountList       (Part 1)  Linked List of the staff accounts
+ *   recentCalls  RecentCallsStack  (Part 4)  Stack
+ *   accounts     AccountList       (Part 5)  Linked List of the staff accounts
  */
 import java.time.LocalDate;
 

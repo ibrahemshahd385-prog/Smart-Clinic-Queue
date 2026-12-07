@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 4 : Doctor's Room (Linked List)              Owner: Person 4
+ * PART 4 : Doctor's Room + Recent Calls (Linked List + Stack)           Owner: Person 4
  * File   : DoctorDesk.java
  *
  * What happens in the doctor's room:

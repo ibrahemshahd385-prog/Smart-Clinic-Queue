@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 1 : Reception + Login (Linked List + Array)        Owner: Person 1
+ * PART 5 : Login + Accounts + Main Window (Linked List + Array)         Owner: Person 5
  * File   : LoginPanel.java
  *
  * The login screen. The user chooses who he/she is:

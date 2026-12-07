@@ -1,7 +1,7 @@
 /*
  * Smart Clinic Queue - Data Structures Project
  * --------------------------------------------
- * PART 3 : The Clinic Queue (Queue)                Owner: Person 3
+ * PART 3 : The Clinic Queue (Queue)                                     Owner: Person 3
  * File   : QueuePanel.java
  *
  * The "Take a ticket" screen:

@@ -32,11 +32,13 @@ All of them are written by hand (our own node classes); we do not use `java.util
 
 | Part | Owner | Files | Structures | Screen |
 |---|---|---|---|---|
-| 1. Login + Reception | Person 1: ________ | `Patient`, `PatientList`, `Account`, `AccountList`, `LoginPanel`, `ReceptionPanel` | Linked List + Array | Login, Reception |
-| 2. Clinics | Person 2: ________ | `Clinic`, `ClinicList`, `HallScreenPanel` | Linked List + Array | Waiting hall |
+| 1. Patients + Reception | Person 1: ________ | `Patient`, `PatientList`, `ReceptionPanel` | Linked List + Array | Reception |
+| 2. Clinics + Hall screen | Person 2: ________ | `Clinic`, `ClinicList`, `HallScreenPanel` | Linked List + 2 Queues + Array | Waiting hall |
 | 3. Clinic queue | Person 3: ________ | `QueueNode`, `PatientQueue`, `QueuePanel`, `PatientPanel` | Queue | Take a ticket, My turn |
-| 4. Doctor's room | Person 4: ________ | `Visit`, `VisitHistory`, `DoctorDesk`, `DoctorPanel` | Linked List | Doctor's room |
-| 5. Recent calls + main window | Person 5: ________ | `CallRecord`, `RecentCallsStack`, `Hospital`, `Theme`, `Lang`, `Icons`, `Refreshable`, `MainWindow` | Stack + Array | Main window |
+| 4. Doctor's room + Recent calls | Person 4: ________ | `Visit`, `VisitHistory`, `DoctorDesk`, `DoctorPanel`, `CallRecord`, `RecentCallsStack` | Linked List + Stack | Doctor's room, Recently called |
+| 5. Login + Accounts + Main window | Person 5: ________ | `Account`, `AccountList`, `LoginPanel`, `Hospital`, `MainWindow`, `Refreshable` | Linked List + Array | Login, side menu |
+
+Extra files, not one of the 5 parts (design + Arabic / English): `Lang`, `Theme`, `Icons`.
 
 ## How to run
 
