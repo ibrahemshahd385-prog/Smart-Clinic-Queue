@@ -22,7 +22,7 @@
  * then buildScreens() makes all the screens again. The data (Hospital)
  * is not touched, and the user stays logged in.
  *
- * Run:  cd src   then   javac *.java   then   java MainWindow
+ * Run:  double-click run.bat (or open the folder in VS Code and run MainWindow)
  */
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;

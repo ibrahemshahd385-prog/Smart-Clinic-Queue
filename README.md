@@ -30,28 +30,30 @@ All of them are written by hand (our own node classes); we do not use `java.util
 
 ## Team
 
-| Part | Owner | Files | Structures | Screen |
+| Folder | Owner | Files | Structures | Screen |
 |---|---|---|---|---|
-| 1. Patients + Reception | Person 1: ________ | `Patient`, `PatientList`, `ReceptionPanel` | Linked List + Array | Reception |
-| 2. Clinics + Hall screen | Person 2: ________ | `Clinic`, `ClinicList`, `HallScreenPanel` | Linked List + 2 Queues + Array | Waiting hall |
-| 3. Clinic queue | Person 3: ________ | `QueueNode`, `PatientQueue`, `QueuePanel`, `PatientPanel` | Queue | Take a ticket, My turn |
-| 4. Doctor's room + Recent calls | Person 4: ________ | `Visit`, `VisitHistory`, `DoctorDesk`, `DoctorPanel`, `CallRecord`, `RecentCallsStack` | Linked List + Stack | Doctor's room, Recently called |
-| 5. Login + Accounts + Main window | Person 5: ________ | `Account`, `AccountList`, `LoginPanel`, `Hospital`, `MainWindow`, `Refreshable` | Linked List + Array | Login, side menu |
+| `Person1_Patients_Reception` | Person 1: ________ | `Patient`, `PatientList`, `ReceptionPanel` | Linked List + Array | Reception |
+| `Person2_Clinics_Hall` | Person 2: ________ | `Clinic`, `ClinicList`, `HallScreenPanel` | Linked List + 2 Queues + Array | Waiting hall |
+| `Person3_Queue` | Person 3: ________ | `QueueNode`, `PatientQueue`, `QueuePanel`, `PatientPanel` | Queue | Take a ticket, My turn |
+| `Person4_Doctor_RecentCalls` | Person 4: ________ | `Visit`, `VisitHistory`, `DoctorDesk`, `DoctorPanel`, `CallRecord`, `RecentCallsStack` | Linked List + Stack | Doctor's room, Recently called |
+| `Person5_Login_Accounts_MainWindow` | Person 5: ________ | `Account`, `AccountList`, `LoginPanel`, `Hospital`, `MainWindow`, `Refreshable` | Linked List + Array | Login, side menu |
+| `Extra_Design_Languages` | not one of the 5 parts | `Lang`, `Theme`, `Icons` | 2D Array | Arabic / English, Dark / Light |
 
-Extra files, not one of the 5 parts (design + Arabic / English): `Lang`, `Theme`, `Icons`.
+All the classes are in the default package, so the 6 folders are compiled together as one program.
 
 ## How to run
 
 You need a JDK (Java 8 or newer). No extra libraries.
 
-**VS Code / Antigravity:** install "Extension Pack for Java", open `src/MainWindow.java`, press **Run**.
+**Windows:** double-click `run.bat` (it compiles the 6 folders together and starts the program).
 
-**Terminal:**
+**VS Code / Antigravity:** install "Extension Pack for Java", open the **whole project folder** (the one with `run.bat`), open `Person5_Login_Accounts_MainWindow/MainWindow.java`, press **Run**. The file `.vscode/settings.json` tells VS Code that the 6 folders are source folders.
+
+**Terminal (any system):**
 
 ```
-cd src
-javac *.java
-java MainWindow
+javac -d out Person1_Patients_Reception/*.java Person2_Clinics_Hall/*.java Person3_Queue/*.java Person4_Doctor_RecentCalls/*.java Person5_Login_Accounts_MainWindow/*.java Extra_Design_Languages/*.java
+java -cp out MainWindow
 ```
 
 The program starts with the login screen, 3 fixed clinics, 8 sample patients and people already waiting.

@@ -1,0 +1,11 @@
+{
+    "java.project.sourcePaths": [
+        "Person1_Patients_Reception",
+        "Person2_Clinics_Hall",
+        "Person3_Queue",
+        "Person4_Doctor_RecentCalls",
+        "Person5_Login_Accounts_MainWindow",
+        "Extra_Design_Languages"
+    ],
+    "java.project.outputPath": "out"
+}
